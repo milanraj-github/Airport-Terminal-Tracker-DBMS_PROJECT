@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home | Mangalore Airport Terminal Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0077b6, #00b4d8);
+      color: white;
+      overflow-x: hidden;
+      position: relative;
+      height: 100vh;
+    }
+
+    .airplane {
+      position: absolute;
+      bottom: -100px;
+      left: -100px;
+      z-index: 1000;
+      animation: flyLoop 6s linear infinite;
+    }
+
+    .plane-img {
+      width: 400px;
+      height: auto;
+      transform: rotate(-25deg);
+    }
+
+    @keyframes flyLoop {
+      0% {
+        bottom: -100px;
+        left: -100px;
+        transform: rotate(0deg);
+      }
+      50% {
+        transform: rotate(10deg);
+      }
+      100% {
+        bottom: 90%;
+        left: 100%;
+        transform: rotate(20deg);
+      }
+    }
+
+    nav {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 15px 40px;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.1em;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #90e0ef;
+    }
+
+    /* Profile button styling */
+    #profileBtn {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 1.3em;
+      margin-left: auto;
+      padding: 0 5px;
+    }
+    #profileBtn:hover {
+      color: #90e0ef;
+    }
+
+    header {
+      background-color: white;
+      padding: 60px 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      color: #0077b6;
+    }
+
+    header h1 {
+      font-size: 3em;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1.2em;
+      color: #555;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .main-content {
+      padding: 50px 20px;
+      text-align: center;
+    }
+
+    .main-content h2 {
+      font-size: 2em;
+      margin-bottom: 20px;
+      color: #023e8a;
+    }
+
+    .main-content p {
+      max-width: 700px;
+      margin: 0 auto 30px auto;
+      font-size: 1.05em;
+      line-height: 1.6;
+    }
+
+    .explore-btn {
+      padding: 14px 32px;
+      background-color: #0077b6;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      font-size: 1em;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .explore-btn:hover {
+      background-color: #00b4d8;
+      transform: translateY(-2px);
+    }
+
+    /* Profile popup styles */
+    #profilePopup {
+      display: none;
+      position: fixed;
+      top: 60px;
+      right: 20px;
+      background: rgba(0,0,0,0.85);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px #000;
+      z-index: 2000;
+      min-width: 200px;
+    }
+    #profilePopup p {
+      margin-bottom: 8px;
+    }
+    #closeProfile {
+      margin-top: 10px;
+      padding: 5px 10px;
+      cursor: pointer;
+      background-color: #0077b6;
+      border: none;
+      border-radius: 4px;
+      color: white;
+      font-weight: 600;
+    }
+    #closeProfile:hover {
+      background-color: #00b4d8;
+    }
+
+    @media (max-width: 600px) {
+      nav {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      header h1 {
+        font-size: 2em;
+      }
+
+      .main-content h2 {
+        font-size: 1.5em;
+      }
+
+      .plane-img {
+        width: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Airplane Image Animation -->
+  <div class="airplane">
+    <img src="airplane.png" alt="Airplane" class="plane-img" />
+  </div>
+
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="search.html">Search</a>
+    <a href="map.html">Map</a>
+    <a href="alerts.html">Alerts</a>
+    <a href="help.html">Help</a>
+
+    <!-- Profile icon button -->
+    <button id="profileBtn" title="View Profile">👤</button>
+
+    <a href="/logout" style="color: #f8f9fa; margin-left: 20px;">Logout</a>
+  </nav>
+
+  <!-- Profile popup -->
+  <div id="profilePopup">
+    <p><strong>Name:</strong> <span id="profileName"></span></p>
+    <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+    <button id="closeProfile">Close</button>
+  </div>
+
+  <header>
+    <h1>Mangalore Airport Terminal Tracker</h1>
+    <p>Your guide to easily navigate through Mangalore International Airport and find the terminal information you need.</p>
+  </header>
+
+  <section class="main-content">
+    <h2>Explore the Features</h2>
+    <p>Our app offers seamless terminal tracking, helping you quickly locate gates, services, and essential facilities at the airport. Start by using the tools available in the navigation bar above.</p>
+    <a href="search.html" class="explore-btn">Find Your Terminal</a>
+  </section>
+
+  <script>
+    const profileBtn = document.getElementById('profileBtn');
+    const profilePopup = document.getElementById('profilePopup');
+    const profileName = document.getElementById('profileName');
+    const profileEmail = document.getElementById('profileEmail');
+    const closeProfile = document.getElementById('closeProfile');
+
+    profileBtn.addEventListener('click', () => {
+      profilePopup.style.display = 'block';
+
+      fetch('/profile')
+        .then(res => {
+          if (!res.ok) throw new Error('Not logged in');
+          return res.json();
+        })
+        .then(data => {
+          profileName.textContent = data.name || 'N/A';
+          profileEmail.textContent = data.email || 'N/A';
+        })
+        .catch(err => {
+          alert('Failed to load profile. Please login again.');
+          profilePopup.style.display = 'none';
+        });
+    });
+
+    closeProfile.addEventListener('click', () => {
+      profilePopup.style.display = 'none';
+    });
+
+    window.addEventListener('click', (e) => {
+      if (e.target !== profileBtn && !profilePopup.contains(e.target)) {
+        profilePopup.style.display = 'none';
+      }
+    });
+  </script>
+
+</body>
+</html>

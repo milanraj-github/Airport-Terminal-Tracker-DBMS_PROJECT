@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Search | Mangalore Airport Terminal Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0077b6, #00b4d8);
+      color: white;
+      padding: 0 20px;
+    }
+
+    nav {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 15px 40px;
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      align-items: center;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.1em;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #90e0ef;
+    }
+
+    /* Profile button styling */
+    #profileBtn {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 1.3em;
+      margin-left: auto;
+      padding: 0 5px;
+    }
+    #profileBtn:hover {
+      color: #90e0ef;
+    }
+
+    /* Profile popup styles */
+    #profilePopup {
+      display: none;
+      position: fixed;
+      top: 60px;
+      right: 20px;
+      background: rgba(0,0,0,0.85);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px #000;
+      z-index: 2000;
+      min-width: 200px;
+    }
+    #profilePopup p {
+      margin-bottom: 8px;
+    }
+    #closeProfile {
+      margin-top: 10px;
+      padding: 5px 10px;
+      cursor: pointer;
+      background-color: #0077b6;
+      border: none;
+      border-radius: 4px;
+      color: white;
+      font-weight: 600;
+    }
+    #closeProfile:hover {
+      background-color: #00b4d8;
+    }
+
+    .search-container {
+      max-width: 500px;
+      margin: 100px auto;
+      background-color: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-container h2 {
+      text-align: center;
+      color: #023e8a;
+      font-size: 2.2em;
+      margin-bottom: 20px;
+    }
+
+    .search-container input {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.2em;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .search-container button {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.2em;
+      background-color: #0077b6;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .search-container button:hover {
+      background-color: #00b4d8;
+    }
+
+    @media (max-width: 600px) {
+      nav {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .search-container {
+        padding: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="search.html">Search</a>
+    <a href="map.html">Map</a>
+    <a href="alerts.html">Alerts</a>
+    <a href="help.html">Help</a>
+
+    <!-- Profile icon button -->
+    <button id="profileBtn" title="View Profile">👤</button>
+
+    <a href="/logout" style="color: #f8f9fa; margin-left: 20px;">Logout</a>
+  </nav>
+
+  <!-- Profile popup -->
+  <div id="profilePopup">
+    <p><strong>Name:</strong> <span id="profileName"></span></p>
+    <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+    <button id="closeProfile">Close</button>
+  </div>
+
+  <div class="search-container">
+    <h2>Find Your Terminal</h2>
+    <form id="flight-form">
+      <input type="text" id="flight-number" placeholder="Enter your Flight Number" required />
+      <button type="submit">Search</button>
+    </form>
+    <div id="result" style="margin-top: 20px; color: #023e8a; font-size: 1.1em; line-height: 1.6;"></div>
+  </div>
+
+  <script>
+    // Search script
+    document.getElementById('flight-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const flightNo = document.getElementById('flight-number').value.trim();
+      const resultDiv = document.getElementById('result');
+
+      if (!flightNo) {
+        resultDiv.textContent = "Please enter a flight number.";
+        return;
+      }
+
+      try {
+        const response = await fetch(`/flight/${encodeURIComponent(flightNo)}`);
+        if (!response.ok) {
+          if (response.status === 404) {
+            resultDiv.innerHTML = "<span style='color:red;'>No flight found with that number.</span>";
+          } else {
+            resultDiv.innerHTML = "<span style='color:red;'>Failed to fetch flight information.</span>";
+          }
+          return;
+        }
+
+        const data = await response.json();
+
+        if (data && data.flight_number) {
+          resultDiv.innerHTML = `
+            <strong>Flight Number:</strong> ${data.flight_number}<br>
+            <strong>Airline:</strong> ${data.airline_name}<br>
+            <strong>Terminal:</strong> ${data.terminal}<br>
+            <strong>Gate:</strong> ${data.gate}<br>
+            <strong>Status:</strong> <span style="color:${data.status.includes('Delay') ? '#d90429' : '#2b9348'}">${data.status}</span>
+          `;
+        } else {
+          resultDiv.textContent = "No flight found with that number.";
+        }
+      } catch (error) {
+        console.error("Error fetching flight info:", error);
+        resultDiv.textContent = "Failed to fetch flight information.";
+      }
+    });
+
+    // Profile script
+    const profileBtn = document.getElementById('profileBtn');
+    const profilePopup = document.getElementById('profilePopup');
+    const profileName = document.getElementById('profileName');
+    const profileEmail = document.getElementById('profileEmail');
+    const closeProfile = document.getElementById('closeProfile');
+
+    profileBtn.addEventListener('click', () => {
+      profilePopup.style.display = 'block';
+
+      fetch('/profile')
+        .then(res => {
+          if (!res.ok) throw new Error('Not logged in');
+          return res.json();
+        })
+        .then(data => {
+          profileName.textContent = data.name || 'N/A';
+          profileEmail.textContent = data.email || 'N/A';
+        })
+        .catch(err => {
+          alert('Failed to load profile. Please login again.');
+          profilePopup.style.display = 'none';
+        });
+    });
+
+    closeProfile.addEventListener('click', () => {
+      profilePopup.style.display = 'none';
+    });
+
+    window.addEventListener('click', (e) => {
+      if (e.target !== profileBtn && !profilePopup.contains(e.target)) {
+        profilePopup.style.display = 'none';
+      }
+    });
+  </script>
+
+</body>
+</html>
